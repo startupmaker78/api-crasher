@@ -1,0 +1,11 @@
+.wrangler/
+.taste-skill/*
+!.taste-skill/waivers.json
+.dev.vars*
+.env*
+artifacts/
+node_modules/
+wrangler.public.toml
+reports/
+research_notes/
+.DS_Store

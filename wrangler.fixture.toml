@@ -1,0 +1,21 @@
+# Local synthetic provider only. Do not deploy this configuration.
+name = "api-crasher-fixture"
+main = "test/fixture-worker.mjs"
+compatibility_date = "2026-12-01"
+workers_dev = false
+preview_urls = false
+
+[assets]
+directory = "./public"
+run_worker_first = ["/api/*"]
+
+[observability]
+enabled = false
+
+[vars]
+LIVE_ENABLED = "true"
+
+[[d1_databases]]
+binding = "RESULTS"
+database_name = "api-crasher-fixture-results"
+database_id = "00000000-0000-0000-0000-000000000001"

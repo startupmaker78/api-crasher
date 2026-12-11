@@ -1,0 +1,26 @@
+{
+  "name": "api-crasher",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.19.0"
+  },
+  "scripts": {
+    "test": "node --test test/*.test.mjs",
+    "dev": "wrangler dev --local",
+    "db:local": "wrangler d1 migrations apply RESULTS --local",
+    "dev:fixture": "wrangler dev --config wrangler.fixture.toml --local --ip 127.0.0.1 --port 8788",
+    "db:fixture": "wrangler d1 migrations apply RESULTS --config wrangler.fixture.toml --local",
+    "relay": "node src/relay.mjs"
+  },
+  "devDependencies": {
+    "jsdom": "31.2.0",
+    "miniflare": "5.20261208.1",
+    "wrangler": "4.173.1"
+  },
+  "dependencies": {
+    "ipaddr.js": "2.5.0",
+    "tldts": "7.6.6"
+  }
+}

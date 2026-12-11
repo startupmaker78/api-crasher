@@ -1,0 +1,18 @@
+These marks identify examples of model families or specific catalog entries.
+They do not verify inference origin or imply affiliation, endorsement, or
+sponsorship. All marks belong to their respective owners.
+
+openai-blossom.svg is OAI_OpenAI-Blossom_Black.svg from the official OpenAI
+asset archive (https://cdn.openai.com/brand/openai-logos.zip), unmodified.
+See https://openai.com/brand/#usage-terms for the applicable OpenAI marks usage
+terms. This is not an open-source trademark grant or a sublicense.
+
+qwen.png is the original icon from the Qwen team's site
+(https://qwenlm.github.io/favicon.png). The Qwen mark belongs to Alibaba Cloud.
+
+gemma.svg is the original Gemma icon linked from https://ai.google.dev/gemma.
+Gemma is a trademark of Google LLC. See the Gemma attribution guidelines:
+https://ai.google/documents/32/External_Gemma_Model_Variant_Guidelines.pdf
+
+perplexity.svg is the original off-black symbol from the Perplexity brand
+guide (https://www.perplexity.ai/hub/brand). The symbol belongs to Perplexity.

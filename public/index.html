@@ -1,0 +1,239 @@
+<!doctype html>
+<html lang="en" data-type="software" data-radius="sharp" data-ground="sage" data-buttons="solid" data-motion>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>API Crasher — Benchmark AI model APIs</title>
+  <meta name="description" content="Benchmark AI models through your gateway and download the results.">
+  <meta name="page-type" content="software">
+  <meta name="site-kind" content="software">
+  <meta name="theme-color" content="#f1f0eb">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="API Crasher — Benchmark AI model APIs">
+  <meta property="og:description" content="Does your AI API behave like the model it claims to serve?">
+  <meta property="og:image" content="https://apicrasher.com/share.jpg">
+  <meta property="og:url" content="https://apicrasher.com/">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="canonical" href="https://apicrasher.com/">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/assets/system.css">
+  <link rel="stylesheet" href="/assets/ui/cards.css">
+  <link rel="stylesheet" href="/assets/motion/motion.css">
+  <link rel="stylesheet" href="/assets/backgrounds/backgrounds.css">
+  <link rel="stylesheet" href="/assets/layout/layout.css">
+  <link rel="stylesheet" href="/screen.css">
+  <script src="/entrance.js"></script>
+  <script src="/assets/backgrounds/backgrounds.js"></script>
+  <link rel="modulepreload" href="/assets/moments/moments.js">
+  <link rel="modulepreload" href="/assets/moments/lib.js">
+  <link rel="modulepreload" href="/assets/moments/line-carries-colour/moment.js">
+  <script type="module" src="/assets/system.js"></script>
+  <script type="module" src="/assets/motion/motion.js"></script>
+  <script type="module" src="/app.js"></script>
+</head>
+<body>
+  <!-- Software: split console, stone-blueprint palette, Host, solid, static blueprint ground, line-carries-colour. -->
+  <header class="nav nav--centre">
+    <div class="wrap nav__bar">
+      <a class="skip-link" href="#top" data-t="skip">Skip to content</a>
+      <div class="nav-brand">
+        <a class="nav__logo" href="#top"><img src="/favicon.svg" width="36" height="36" alt=""> <span>API Crasher</span></a>
+        <span class="nav-status"><i aria-hidden="true"></i><bdi data-t="free">Free to use</bdi></span>
+      </div>
+      <nav class="tool-nav" aria-label="Sections" data-t-label="sections"><a class="nav__link" href="#workspace" dir="auto" data-t="benchmark">Benchmark</a><a class="nav__link" href="#method" dir="auto" data-t="methodology">Methodology</a></nav>
+      <div class="nav-actions">
+        <button id="language" class="language-trigger" type="button" aria-haspopup="dialog" aria-controls="language-dialog" aria-labelledby="language-title current-language" disabled>
+          <img class="flag" id="current-flag" src="/flags/gb.svg" width="24" height="18" alt="">
+          <bdi id="current-language" lang="en">English</bdi>
+          <svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="m2.5 4.5 3.5 3.5 3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+        <a class="github-star" href="https://github.com/startupmaker78/api-crasher" target="_blank" rel="noopener noreferrer" data-t-label="githubStar" data-t-title="githubStar" aria-label="Star on GitHub" title="Star on GitHub">
+          <svg width="17" height="17" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 .5l2.2 4.5 5 .7-3.6 3.5.8 5-4.4-2.4-4.4 2.4.8-5L.8 5.7l5-.7L8 .5z"/></svg>
+          <span lang="en">GitHub</span>
+        </a>
+      </div>
+    </div>
+  </header>
+  <dialog class="language-dialog" id="language-dialog" aria-labelledby="language-title">
+    <div class="language-panel">
+      <div class="language-heading">
+        <h2 id="language-title" data-t="language">Language</h2>
+        <form method="dialog"><button type="submit" class="language-close" data-t-label="close" aria-label="Close" autofocus>
+          <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="m4.5 4.5 9 9m0-9-9 9" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+        </button></form>
+      </div>
+      <p class="language-error" role="status" hidden></p>
+      <ul class="language-options"></ul>
+    </div>
+  </dialog>
+  <main id="top">
+    <section class="hero hero--split" data-enter aria-labelledby="hero-h">
+      <div class="wrap"><div class="hero-text hero__grid grid">
+        <div class="hero__text span-6">
+          <div class="overline"><span></span> <b data-t="eyebrow">Model benchmarks for AI APIs</b></div>
+          <h1 id="hero-h" data-t="headline">Does your AI API behave like the model it claims to serve?</h1>
+          <p class="hero__lead" data-t="lead">Run a benchmark and compare its answers against a reference.</p>
+          <ol class="hero-facts" aria-label="How the benchmark works" data-t-label="how">
+            <li><span aria-hidden="true">01</span> <b data-t="connectGateway">Connect your AI gateway</b></li>
+            <li><span aria-hidden="true">02</span> <b data-t="chooseThree">Choose up to three models</b></li>
+            <li><span aria-hidden="true">03</span> <b data-t="downloadModels">Download results by model</b></li>
+          </ol>
+        </div>
+        <div class="hero__media span-6 start-7 frame app-frame" id="workspace" tabindex="-1" data-enter-media>
+           <div class="work-ground" aria-hidden="true"></div>
+          <div class="work-shell" data-visual>
+            <div class="work-top"><span><b aria-hidden="true">›_</b> <span data-t="console">Benchmark console</span></span><span class="work-tag" data-t="compatible">OpenAI-compatible</span></div>
+            <ol class="steps" aria-label="Benchmark steps" data-t-label="steps">
+              <li aria-current="step"><span>01</span> API</li><li><span>02</span> <b data-t="models">Models</b></li><li><span>03</span> <b data-t="results">Results</b></li>
+            </ol>
+            <div id="view" class="view">
+              <section class="view-section" aria-labelledby="connect-title">
+                <h2 id="connect-title" tabindex="-1" data-t="addHeading">Add an API</h2>
+                <p class="view-intro connect-notice" id="key-notice" data-t="keyNotice">Use a test key: 24 hours max, $5 USD cap. Your gateway may charge for tokens.</p>
+                <form id="connect" action="/api/models" method="post" autocomplete="off" novalidate>
+                  <div class="field">
+                    <label for="endpoint" data-t="endpoint">Gateway API base URL</label>
+                    <input id="endpoint" type="url" placeholder="https://gateway.example/v1" required spellcheck="false" autocapitalize="off" dir="ltr" maxlength="512" aria-describedby="endpoint-error">
+                    <p class="field-error" id="endpoint-error" hidden></p>
+                  </div>
+                  <div class="field">
+                    <label for="key" data-t="key">Test API key</label>
+                    <input id="key" type="password" required autocomplete="off" autocapitalize="off" spellcheck="false" dir="ltr" maxlength="512" aria-describedby="key-notice key-error">
+                    <p class="field-error" id="key-error" hidden></p>
+                  </div>
+                  <button class="btn btn--primary full-button" type="submit" disabled><span data-t="add">Add API</span> <span aria-hidden="true">↗</span></button>
+                  <p class="view-note" id="connection-status" role="status" hidden></p>
+                </form>
+                <p class="view-note" data-t="privacyShort">We save results, not your API key.</p>
+              </section>
+            </div>
+            <details class="key-notice report-details">
+              <summary data-t="privacyTitle">Test-key requirements and data storage</summary>
+              <p data-t="privacyLimits">Set a lifetime limit of $5 USD or less and an expiration within 24 hours at your gateway. We cannot verify budget limits for most gateways. Never use a production or management key.</p>
+              <p data-t="privacyStorage">We store scores, answer choices, the gateway name, and UTC timestamps. We do not store keys, connection URLs, raw model responses, or IP addresses. Results are private unless you opt in to future aggregate publication.</p>
+            </details>
+            <noscript><p class="view-note" data-t="noScript">JavaScript is required to run the benchmark.</p></noscript>
+          </div>
+        </div>
+      </div></div>
+    </section>
+  </main>
+  <footer class="closing ground-surface method" id="method" data-moment="line-carries-colour" aria-labelledby="method-title">
+    <div class="wrap">
+      <div class="method-content">
+        <h2 id="method-title" data-t="measure">What the report measures</h2>
+        <div class="grid method-grid">
+          <div class="span-5">
+             <p class="method-lead" data-t="caseComparison">A case-by-case comparison.</p>
+             <p data-t="sharedProfiles">Both profiles work with any compatible text-chat model, even if it isn’t shown below. Run the profiles separately. Connect your gateway to see what’s available for your key.</p>
+             <p data-t="caseCoverage">See which answers passed, differed from the expected answer or couldn’t be scored. The short MMLU subset is not an official MMLU score.</p>
+            <p data-t="measureBaseline">Comparing the claimed model requires a baseline for the same version and settings. A difference is a signal, not proof of substitution.</p>
+            <a class="btn btn--secondary" href="#workspace" data-t="add">Add API</a>
+          </div>
+          <div class="frame method-visual span-6 start-7">
+             <div class="work-top"><span><b aria-hidden="true">↳</b> <span data-t="specification">Benchmark specification</span></span></div>
+             <div class="method-card">
+               <p class="method-score"><strong data-check-count="20">20</strong> <span data-t="questions">Questions per model</span></p>
+               <div class="profile-breakdown"><div>
+               <div class="spec-row profile-summary"><strong>API Crasher Core</strong><strong data-check-count="11">11</strong></div>
+               <dl class="spec-list" data-check-profile="core-short/v1">
+                 <div><dt data-t="math">Elementary mathematics</dt><dd data-check-count="2">2</dd></div>
+                 <div><dt data-t="logic">Formal logic</dt><dd data-check-count="2">2</dd></div>
+                 <div><dt data-t="instructionFollowing">Instruction following</dt><dd data-check-count="3">3</dd></div>
+                 <div><dt data-t="jsonOutput">JSON output</dt><dd data-check-count="2">2</dd></div>
+                 <div><dt data-t="languagePair">English / Russian</dt><dd data-check-count="2">2</dd></div>
+               </dl></div><div>
+               <div class="spec-row profile-summary"><strong data-t="subset">MMLU subset</strong><strong data-check-count="9">9</strong></div>
+               <dl class="spec-list" data-check-profile="mmlu-short/v1">
+                 <div><dt data-t="math">Elementary mathematics</dt><dd data-check-count="3">3</dd></div>
+                 <div><dt data-t="logic">Formal logic</dt><dd data-check-count="3">3</dd></div>
+                 <div><dt data-t="stats">High school statistics</dt><dd data-check-count="3">3</dd></div>
+               </dl></div></div>
+             </div>
+           </div>
+         </div>
+         <div class="model-examples" aria-labelledby="model-examples-title">
+           <h3 id="model-examples-title" data-t="modelExamples">Examples of compatible model families</h3>
+           <div class="model-strip" id="model-strip" dir="ltr">
+             <div class="model-strip-track">
+               <ul class="model-strip-list">
+                 <li data-example-id="mistralai/pixtral-large-2502">Pixtral Large 2502</li>
+                 <li data-example-id="inference-net/schematron-v2-turbo">Schematron V2 Turbo</li>
+                 <li data-example-id="inference-net/schematron-v2-small">Schematron V2 Small</li>
+                 <li data-example-id="tencent/hy-mt2-1.8b">Tencent Hy-MT2 1.8B</li>
+                 <li data-example-id="tencent/hy-mt2-30b-a3b">Tencent Hy-MT2 30B A3B</li>
+                 <li data-example-id="tencent/hy-mt2-7b">Tencent Hy-MT2 7B</li>
+                 <li data-example-id="rekaai/reka-edge">Reka Edge</li>
+                 <li data-example-id="qwen/qwen3-coder-next"><img src="/assets/model-marks/qwen.png" alt="" width="26" height="26">Qwen3 Coder Next</li>
+                 <li data-example-id="writer/palmyra-x5">Palmyra X5</li>
+                 <li data-example-id="mistralai/ministral-14b-2512">Ministral 3 14B</li>
+                 <li data-example-id="mistralai/ministral-8b-2512">Ministral 3 8B</li>
+                 <li data-example-id="mistralai/ministral-3b-2512">Ministral 3 3B</li>
+                 <li data-example-id="mistralai/mistral-large-2512">Mistral Large 3</li>
+                 <li data-example-id="mistralai/voxtral-small-24b-2507">Voxtral Small 24B</li>
+                 <li data-example-id="qwen/qwen3-vl-8b-instruct">Qwen3 VL 8B Instruct</li>
+                 <li data-example-id="qwen/qwen3-vl-30b-a3b-instruct">Qwen3 VL 30B A3B Instruct</li>
+                 <li data-example-id="thedrummer/cydonia-24b-v4.1">Cydonia 24B V4.1</li>
+                 <li data-example-id="qwen/qwen3-vl-235b-a22b-instruct">Qwen3 VL 235B A22B Instruct</li>
+                 <li data-example-id="qwen/qwen3-coder-flash">Qwen3 Coder Flash</li>
+                 <li data-example-id="qwen/qwen3-next-80b-a3b-instruct">Qwen3 Next 80B A3B Instruct</li>
+                 <li data-example-id="qwen/qwen3-coder-30b-a3b-instruct">Qwen3 Coder 30B A3B Instruct</li>
+                 <li data-example-id="qwen/qwen3-30b-a3b-instruct-2507">Qwen3 30B A3B Instruct 2507</li>
+                 <li data-example-id="qwen/qwen3-coder">Qwen3 Coder 480B A35B</li>
+                 <li data-example-id="bytedance/ui-tars-1.5-7b">ByteDance UI-TARS 7B</li>
+                 <li data-example-id="qwen/qwen3-235b-a22b-2507">Qwen3 235B A22B Instruct 2507</li>
+                 <li data-example-id="cognitivecomputations/dolphin-mistral-24b-venice-edition">Dolphin Mistral 24B (Venice)</li>
+                 <li data-example-id="morph/morph-v3-large">Morph V3 Large</li>
+                 <li data-example-id="morph/morph-v3-fast">Morph V3 Fast</li>
+                 <li data-example-id="mistralai/mistral-small-3.2-24b-instruct">Mistral Small 3.2 24B</li>
+                 <li data-example-id="openai/gpt-4.1">GPT-4.1</li>
+                 <li data-example-id="openai/gpt-4.1-mini">GPT-4.1 Mini</li>
+                 <li data-example-id="openai/gpt-4.1-nano">GPT-4.1 Nano</li>
+                 <li data-example-id="meta-llama/llama-4-maverick">Llama 4 Maverick</li>
+                 <li data-example-id="meta-llama/llama-4-scout">Llama 4 Scout</li>
+                 <li data-example-id="deepseek/deepseek-chat-v3-0324">DeepSeek V3 0324</li>
+                 <li data-example-id="mistralai/mistral-small-3.1-24b-instruct">Mistral Small 3.1 24B</li>
+                 <li data-example-id="google/gemma-3-4b-it">Gemma 3 4B</li>
+                 <li data-example-id="google/gemma-3-12b-it">Gemma 3 12B</li>
+                 <li data-example-id="cohere/command-a">Cohere Command A</li>
+                 <li data-example-id="google/gemma-3-27b-it"><img src="/assets/model-marks/gemma.svg" alt="" width="26" height="26">Gemma 3 27B</li>
+                 <li data-example-id="thedrummer/skyfall-36b-v2">Skyfall 36B V2</li>
+                 <li data-example-id="perplexity/sonar-pro"><img src="/assets/model-marks/perplexity.svg" alt="" width="26" height="26">Sonar Pro</li>
+                 <li data-example-id="aion-labs/aion-rp-llama-3.1-8b">Aion-RP 1.0 8B</li>
+                 <li data-example-id="qwen/qwen2.5-vl-72b-instruct">Qwen2.5 VL 72B Instruct</li>
+                 <li data-example-id="qwen/qwen-plus">Qwen Plus</li>
+                 <li data-example-id="mistralai/mistral-small-24b-instruct-2501">Mistral Small 3 24B</li>
+                 <li data-example-id="perplexity/sonar">Sonar</li>
+                 <li data-example-id="deepseek/deepseek-chat">DeepSeek V3</li>
+                 <li data-example-id="cohere/command-r7b-12-2024">Command R7B (12-2024)</li>
+                 <li data-example-id="meta-llama/llama-3.3-70b-instruct">Llama 3.3 70B Instruct</li>
+                 <li data-example-id="amazon/nova-lite-v1">Amazon Nova Lite 1.0</li>
+                 <li data-example-id="amazon/nova-micro-v1">Amazon Nova Micro 1.0</li>
+                 <li data-example-id="amazon/nova-pro-v1">Amazon Nova Pro 1.0</li>
+                 <li data-example-id="openai/gpt-4o-2024-11-20"><img src="/assets/model-marks/openai-blossom.svg" alt="" width="26" height="26">GPT-4o (2024-11-20)</li>
+                 <li data-example-id="qwen/qwen-2.5-coder-32b-instruct">Qwen2.5 Coder 32B Instruct</li>
+                 <li data-example-id="thedrummer/unslopnemo-12b">UnslopNemo 12B</li>
+                 <li data-example-id="meta-llama/llama-3.2-3b-instruct">Llama 3.2 3B Instruct</li>
+                 <li data-example-id="qwen/qwen-2.5-72b-instruct">Qwen2.5 72B Instruct</li>
+                 <li data-example-id="cohere/command-r-08-2024">Command R (08-2024)</li>
+                 <li data-example-id="cohere/command-r-plus-08-2024">Command R+ (08-2024)</li>
+                 <li data-example-id="sao10k/l3-lunaris-8b">Llama 3 8B Lunaris</li>
+                 <li data-example-id="openai/gpt-4o-2024-08-06">GPT-4o (2024-08-06)</li>
+                 <li data-example-id="meta-llama/llama-3.1-70b-instruct">Llama 3.1 70B Instruct</li>
+                 <li data-example-id="meta-llama/llama-3.1-8b-instruct">Llama 3.1 8B Instruct</li>
+                 <li data-example-id="mistralai/mistral-nemo">Mistral Nemo</li>
+                 <li data-example-id="openai/gpt-4o-mini">GPT-4o Mini</li>
+                 <li data-example-id="openai/gpt-4o-mini-2024-07-18">GPT-4o Mini (2024-07-18)</li>
+                 <li data-example-id="google/gemma-2-27b-it">Gemma 2 27B</li>
+                 <li data-example-id="openai/gpt-4o">GPT-4o</li>
+                 <li data-example-id="gryphe/mythomax-l2-13b">MythoMax 13B</li>
+               </ul>
+             </div>
+           </div>
+         </div>
+      </div>
+        <div class="utility-footer"><a href="https://github.com/startupmaker78/api-crasher">API Crasher · GitHub</a><span><a href="/assets/model-marks/NOTICE.txt" data-t="logoCredit">Logo credits</a> · <a href="https://github.com/lipis/flag-icons">flag-icons</a></span></div>
+    </div>
+  </footer>
+</body>
+</html>
