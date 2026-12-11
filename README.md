@@ -1,5 +1,9 @@
 # API Crasher
 
+**Open source · [MIT licensed](LICENSE) · Self-hostable**
+
+Run API Crasher on your own infrastructure with your own gateway and API keys. Your deployment stores its own benchmark reports and does not depend on apicrasher.com. See [Self-hosting](#self-hosting).
+
 Standalone benchmark for AI gateway and token-reseller APIs. Try it at [apicrasher.com](https://apicrasher.com/). Enter the gateway's public HTTPS API base URL and its own Bearer key. It supports the OpenAI-compatible `GET /models` and `POST /chat/completions` contract, plus OpenRouter's key-specific catalog. There is no per-gateway allowlist. It does not infer a gateway from the key or support proprietary APIs without a compatible catalog. Direct OpenAI, Anthropic, and Google keys are not needed. Live dispatch is disabled in the default local configuration.
 
 ## Local verification (no external API calls)
@@ -41,13 +45,19 @@ Run `node scripts/refresh-candidates.mjs` to refresh both dated snapshots with a
 
 The dataset answer key is not a model baseline. The baseline registry is deliberately empty. Before adding an entry, collect independent direct runs through the model vendor against the same immutable version, prompts, parameters, and grading. Record the vendor endpoint, resolved snapshot, date, repeats and their variability, and complete per-case profile. Do not use a moving alias, public aggregate score, or a provider's self-reported version as proof of identity. The comparison checks changes in correctness per case, including when total scores are equal; even a real difference is a signal, not proof of substitution.
 
-## Storage and private pilot
+## Storage and privacy
 
 D1 stores the run ID, API provider name (the hostname for unbranded gateways, not the connection URL or its path), benchmark ID, UTC timestamps, status, model IDs (requested and, when valid, provider-reported), scored choices, finish reason, available input/output token counts and optional consent for future aggregate use. The report separates task results (`correct`, `scorable`, and `planned`) from reference comparison and response provenance, which is not independently verified. The application does not persist API keys, connection URLs, raw model responses, or IP addresses. The key is held in memory during the active browser/Worker flow and sent only to the same-origin Worker, the trusted outbound relay for generic gateways, and the selected gateway. No results are published; there is no public retrieval endpoint. If a Worker terminates before saving, a row may remain `running`; it is not replayed.
 
-For a separately authorized local pilot, apply the real project's local migration with `npm run db:local`. Start `npm run relay` with an operator-generated `GATEWAY_RELAY_TOKEN` (at least 32 characters). Put the matching token, `GATEWAY_RELAY_URL=http://127.0.0.1:8790/gateway`, and `LIVE_ENABLED=true` in the Worker's ignored local `.dev.vars`; start `npm run dev -- --ip 127.0.0.1`. Enter the short-lived *gateway* test key only in the local browser form, never in chat, files, shell commands, or logs. Start with one model, verify catalog compatibility and provider usage, then revoke the key. No paid calls are part of the test suite.
+## Self-hosting
 
-In local and self-hosted mode, generic gateways fail closed without the relay. The relay accepts only fixed benchmark requests or model discovery from the authenticated Worker. It resolves each target, rejects non-public or mixed address answers, pins the outgoing HTTPS connection to a vetted address, and never follows redirects.
+The included setup runs on your machine or a host you control with Node.js 22.19+, Wrangler's local Workers runtime, and local D1. No account on apicrasher.com or Cloudflare cloud service is needed for this setup. Start with the [offline fixture](#local-verification-no-external-api-calls) if you don't want to send requests to a gateway.
+
+1. Clone this repository, run `npm ci`, then `npm run db:local` to initialize your local database.
+2. Set an operator-generated `GATEWAY_RELAY_TOKEN` (at least 32 characters) in the relay process's environment and run `npm run relay`. In the Worker's git-ignored `.dev.vars`, set the same `GATEWAY_RELAY_TOKEN`, `GATEWAY_RELAY_URL=http://127.0.0.1:8790/gateway`, and `LIVE_ENABLED=true`.
+3. Run `npm run dev -- --ip 127.0.0.1` and open `http://127.0.0.1:8787/`. Enter the short-lived *gateway* key only in the browser form, never in chat, config files, shell commands, or logs. Start with one model and check usage on your gateway.
+
+Keep the included local setup on loopback; it is not a hardened multi-user deployment. Live benchmarks require outbound HTTPS to the selected gateway and may incur token charges. The generic relay rejects private and mixed public/private addresses, so an API reachable only on your internal network is not supported by this configuration. The relay accepts only fixed benchmark requests and model discovery from the authenticated Worker, pins connections to a vetted public address, and does not follow redirects.
 
 ## Public deployment
 
@@ -58,3 +68,9 @@ The header's GitHub star count comes from the public GitHub repository API. That
 ## Interface languages
 
 English is the default on every fresh page load. The selector in the header offers 40 languages and switches interface states without resetting selections or the run. Arabic, Hebrew, Persian, and Urdu use a right-to-left layout. New report and directory labels are available in English, Russian and Arabic, with English fallback in other locales. The linked methodology article is in English. API identifiers, the JSON schema, and benchmark prompts remain unchanged so benchmarks stay comparable. Dictionaries are static assets: there is no third-party translation service in the runtime path. See `scripts/translate-ui.py` for draft generation with a local M2M100 CTranslate2 model; `python3 scripts/translate-ui.py --review-only` reapplies the edits without loading the model.
+
+## License and contributions
+
+The original API Crasher code and documentation are released under the [MIT License](LICENSE), copyright [startupmaker78](https://github.com/startupmaker78). Bundled third-party materials have their own [notices and terms](THIRD_PARTY_NOTICES.md); the MIT license does not grant rights to third-party trademarks.
+
+Issues and pull requests are welcome. Use the local fixture to test changes without a live gateway key, and never include keys or private run data in an issue or pull request.
