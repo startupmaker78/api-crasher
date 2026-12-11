@@ -16,7 +16,7 @@ export function t(key, params = {}) {
     .replace(/\{([a-z]+)\}/g, (original, name) => typeof params[name] === 'number'
       ? new Intl.NumberFormat(locale).format(params[name]) : params[name] == null ? original : `\u2068${params[name]}\u2069`);
 }
-export const numeral = value => new Intl.NumberFormat(locale).format(value);
+export const numeral = (value, options) => new Intl.NumberFormat(locale, options).format(value);
 
 export function bind(node, key, params, attribute = 'textContent') {
   const entries = bindings.get(node) ?? {};
@@ -41,6 +41,7 @@ function translateNode(node) {
 export const utc = date => new Intl.DateTimeFormat(locale, {
   dateStyle: 'medium', timeStyle: 'short', timeZone: 'UTC',
 }).format(new Date(date)) + ' UTC';
+export const utcDate = date => new Intl.DateTimeFormat(locale, { dateStyle: 'medium', timeZone: 'UTC' }).format(new Date(date));
 
 export async function setupLanguages() {
   const trigger = document.querySelector('#language');
@@ -63,7 +64,7 @@ export async function setupLanguages() {
     flag.width = 24;
     flag.height = 18;
     flag.alt = '';
-    flag.src = flagSrc(region);
+    flag.dataset.src = flagSrc(region);
     name.lang = code;
     name.textContent = label;
     button.append(flag, name);
@@ -128,6 +129,11 @@ export async function setupLanguages() {
     generation++;
     pressedBackdrop = false;
     error.hidden = true;
+    for (const flag of options.querySelectorAll('img[data-src]')) {
+      flag.loading = 'lazy';
+      flag.src = flag.dataset.src;
+      delete flag.dataset.src;
+    }
     dialog.showModal();
     options.scrollTop = 0;
     const current = choices.get(locale);

@@ -1,5 +1,6 @@
-import { bind, localize, numeral, setupLanguages, t, utc } from './i18n.js';
+import { bind, localize, numeral, setupLanguages, t, utc, utcDate } from './i18n.js';
 import { catalogMakerMark } from './model-branding.js';
+import { candidateModels, snapshotDate, communityDate } from './model-candidates.js';
 
 const view = document.querySelector('#view');
 const steps = [...document.querySelectorAll('.steps li')];
@@ -16,7 +17,7 @@ const el = (tag, cls, text) => {
   return node;
 };
 const loc = (tag, cls, key, params) => bind(el(tag, cls), key, params);
-const profileNames = { 'core-short/v1': 'API Crasher Core', 'mmlu-short/v1': 'MMLU' };
+const profileNames = { 'core-short/v1': 'API Crasher Core', 'mmlu-short/v1': 'MMLU', 'reasoning-pilot/v1': 'API Crasher Reasoning (Pilot)' };
 function button(key, activate, primary = false) {
   const control = loc('button', primary ? 'btn btn--primary full-button' : 'back', key);
   control.type = 'button';
@@ -73,13 +74,101 @@ function reset(note) {
 if (await setupLanguages()) {
   view.querySelector('button').disabled = false;
   for (const count of document.querySelectorAll('[data-check-count]')) bind(count, () => numeral(Number(count.dataset.checkCount)));
+  void updateGitHubStars();
+}
+async function updateGitHubStars() {
+  try {
+    const response = await fetch('https://api.github.com/repos/startupmaker78/api-crasher', {
+      credentials: 'omit', referrerPolicy: 'no-referrer', redirect: 'error', signal: AbortSignal.timeout(4000),
+    });
+    if (!response.ok) return;
+    const { stargazers_count: stars } = await response.json();
+    if (!Number.isSafeInteger(stars) || stars < 0) return;
+    const link = document.querySelector('.github-star');
+    const count = link.querySelector('.github-count');
+    const label = () => `${t('githubStar')} · ${numeral(stars)}`;
+    bind(link, label, undefined, 'aria-label');
+    bind(link, label, undefined, 'title');
+    bind(count, () => numeral(stars, stars >= 10_000 ? { notation: 'compact' } : undefined));
+    count.hidden = false;
+  } catch {
+    // Keep the GitHub link usable when its count isn't available.
+  }
 }
 const strip = document.querySelector('#model-strip');
-const modelList = strip.querySelector('.model-strip-list');
-const duplicate = modelList.cloneNode(true);
-duplicate.setAttribute('aria-hidden', 'true');
-modelList.after(duplicate);
 strip.setAttribute('data-motion-ready', '');
+
+const candidatePanel = document.querySelector('#model-candidates');
+const candidateSearch = candidatePanel.querySelector('#candidate-search');
+const candidateProfile = candidatePanel.querySelector('#candidate-profile');
+const candidateResults = candidatePanel.querySelector('#candidate-results');
+const candidateEmpty = candidatePanel.querySelector('#candidate-empty');
+const candidateDate = candidatePanel.querySelector('#candidate-date');
+const candidateRange = candidatePanel.querySelector('#candidate-range');
+const candidatePrev = candidatePanel.querySelector('#candidate-prev');
+const candidateNext = candidatePanel.querySelector('#candidate-next');
+const candidatePageSize = 6;
+const developerNames = new Map([
+  ['openai', 'OpenAI'], ['qwen', 'Qwen'], ['mistralai', 'Mistral AI'], ['google', 'Google'], ['meta-llama', 'Meta'],
+  ['anthropic', 'Anthropic'], ['deepseek', 'DeepSeek'], ['minimax', 'MiniMax'], ['z-ai', 'Z.ai'],
+]);
+for (const [time, date] of [[candidateDate, snapshotDate], [candidatePanel.querySelector('#community-date'), communityDate]]) {
+  time.dateTime = date;
+  bind(time, () => utcDate(date));
+  bind(time, () => utc(date), undefined, 'title');
+}
+bind(candidatePanel.querySelector('#candidate-count'), () => numeral(candidateModels.length));
+const candidateStatus = { standard: 'catalogStandard', pilot: 'catalogPilot', listed: 'catalogListed' };
+const candidateRows = candidateModels.map(([id, name, source, status]) => ({ id, name, source, status,
+  text: `${name} ${id} ${source === 'or' ? 'OpenRouter' : 'Featherless'}`.toLowerCase() }));
+function renderCandidate({ id, name, source, status }) {
+  const namespace = id.split('/')[0];
+  const row = el('li', 'candidate-card');
+  const provider = el('bdi', 'candidate-maker', source === 'or' ? 'OpenRouter' : 'Featherless');
+  const title = el('bdi', 'candidate-name', source === 'or' && developerNames.has(namespace) ? name.replace(/^[^:]+: /, '') : name);
+  const modelId = el('code', '', id);
+  modelId.dir = 'ltr';
+  const badge = loc('span', 'candidate-badge', candidateStatus[status]);
+  badge.dataset.status = status;
+  row.append(provider, title, modelId, badge);
+  return row;
+}
+let matchingCandidates = candidateRows;
+let candidatePage = 0;
+function renderCandidates() {
+  const start = candidatePage * candidatePageSize;
+  const end = Math.min(start + candidatePageSize, matchingCandidates.length);
+  candidateResults.replaceChildren(...matchingCandidates.slice(start, end).map(renderCandidate));
+  candidateResults.hidden = end === 0;
+  candidateEmpty.hidden = end !== 0;
+  candidatePrev.setAttribute('aria-disabled', String(start === 0));
+  candidateNext.setAttribute('aria-disabled', String(end === matchingCandidates.length));
+  bind(candidateRange, () => end ? `${numeral(start + 1)}–${numeral(end)} / ${numeral(matchingCandidates.length)}` : numeral(0));
+}
+function filterCandidates() {
+  const words = candidateSearch.value.trim().toLowerCase().split(/\s+/);
+  const filter = candidateProfile.value;
+  matchingCandidates = candidateRows.filter(({ text, source, status }) =>
+    (!filter || filter === status || filter === source) && words.every(word => text.includes(word)));
+  candidatePage = 0;
+  renderCandidates();
+}
+candidateSearch.addEventListener('input', filterCandidates);
+candidateProfile.addEventListener('change', filterCandidates);
+for (const [control, step] of [[candidatePrev, -1], [candidateNext, 1]]) {
+  control.disabled = false;
+  control.addEventListener('click', () => {
+    if (control.getAttribute('aria-disabled') === 'true') return;
+    candidatePage += step;
+    renderCandidates();
+    const bounds = candidateResults.getBoundingClientRect();
+    if (bounds.top < 74) candidateResults.scrollIntoView({ block: 'start' });
+  });
+}
+renderCandidates();
+candidatePanel.querySelector('#candidate-filter').hidden = false;
+candidatePanel.querySelector('#candidate-toolbar').hidden = false;
+
 view.addEventListener('submit', async (event) => {
   if (event.target.id !== 'connect') return;
   event.preventDefault();
@@ -152,6 +241,7 @@ function showModels(catalog) {
   }
   if (profiles.some(({ id }) => id === 'core-short/v1')) profilePicker.value = 'core-short/v1';
   const activeProfile = () => profiles.find(({ id }) => id === profilePicker.value);
+  const isSupported = (model, profile) => model.supportedProfiles?.includes(profile.id) ?? model.supported;
   const content = section('choose', 'catalog', { provider: catalog.providerName, count: catalog.models.length });
   const search = el('input');
   search.id = 'model-search';
@@ -184,16 +274,19 @@ function showModels(catalog) {
     let visibleMark = false;
     const query = search.value.trim().toLowerCase();
     const profile = activeProfile();
-    for (const { id, supported, baseline, status, label, input, mark } of entries) {
+    const maximum = profile.maxModels ?? catalog.maxModels;
+    for (const entry of entries) {
+      const { id, baseline, status, label, input, mark } = entry;
+      const supported = isSupported(entry, profile);
       label.hidden = !id.toLowerCase().includes(query);
       if (!label.hidden) {
         visible++;
         if (mark.firstElementChild) visibleMark = true;
       }
-      input.disabled = !supported || (selected.size >= catalog.maxModels && !selected.has(id));
-      if (supported && status.dataset.profile !== profile.id) {
+      input.disabled = !supported || (selected.size >= maximum && !selected.has(id));
+      if (status.dataset.profile !== profile.id) {
         status.dataset.profile = profile.id;
-        bind(status, () => `${numeral(profile.casesPerModel)} ${t('fixedQuestions')}${baseline && profile.id === 'mmlu-short/v1' ? ` · ${t('baselineReady')}` : ''}`);
+        bind(status, () => supported ? `${numeral(profile.casesPerModel)} ${t('fixedQuestions')}${baseline && profile.id === 'mmlu-short/v1' ? ` · ${t('baselineReady')}` : ''}` : t('ineligible'));
       }
     }
     empty.hidden = visible > 0;
@@ -203,12 +296,12 @@ function showModels(catalog) {
       else rows.removeAttribute('aria-describedby');
     }
     const count = selected.size * profile.casesPerModel;
-    const params = { selected: selected.size, max: catalog.maxModels, count };
+    const params = { selected: selected.size, max: maximum, count };
     const tokens = selected.size * (profile.maxOutputTokensPerModel ?? 0);
     bind(budget, () => !count ? t('selectMax', params) : t('selection', params) + (tokens ? ` ${t('outputCap', { tokens })}` : ''));
     go.disabled = !count || !confirm.input.checked;
   }
-  for (const { id, supported, baseline } of catalog.models) {
+  for (const { id, supported, supportedProfiles, baseline } of catalog.models) {
     const label = el('label', 'model-row');
     const input = el('input');
     input.type = 'checkbox';
@@ -236,10 +329,10 @@ function showModels(catalog) {
     const name = el('code', '', id);
     name.dir = 'ltr';
     identity.append(mark, name);
-    const status = supported ? el('small') : loc('small', '', 'ineligible');
+    const status = el('small');
     label.append(input, identity, status);
     rows.append(label);
-    entries.push({ id, supported, baseline, status, label, input, mark });
+    entries.push({ id, supported, supportedProfiles, baseline, status, label, input, mark });
   }
   if (profiles.length > 1) content.append(profileField);
   content.append(searchField);
@@ -253,7 +346,18 @@ function showModels(catalog) {
     content.append(markNote);
   }
   search.addEventListener('input', refresh);
-  profilePicker.addEventListener('change', () => { confirm.input.checked = false; refresh(); });
+  profilePicker.addEventListener('change', () => {
+    const profile = activeProfile();
+    const maximum = profile.maxModels ?? catalog.maxModels;
+    let remaining = maximum;
+    for (const id of selected) {
+      const entry = entries.find(entry => entry.id === id);
+      if (remaining > 0 && isSupported(entry, profile)) remaining--;
+      else { selected.delete(id); entry.input.checked = false; }
+    }
+    confirm.input.checked = false;
+    refresh();
+  });
   confirm.input.addEventListener('change', refresh);
   refresh();
   content.append(rows, empty, budget);
@@ -329,8 +433,8 @@ function download(report) {
 function showReport(report) {
   const profileName = profileNames[report.benchmark?.id];
   const content = section('report', () => [profileName, report.providerName, utc(report.finishedAt)].filter(Boolean).join(' · '));
-  const core = report.benchmark?.id === 'core-short/v1';
-  content.append(loc('p', 'view-note', core ? 'coreIntro' : 'reportIntro'));
+  const rulesOnly = Boolean(report.benchmark?.sections);
+  content.append(loc('p', 'view-note', report.benchmark?.id === 'core-short/v1' ? 'coreIntro' : rulesOnly ? 'rulesOnly' : 'reportIntro'));
   const topicKeys = { 'Elementary mathematics': 'math', 'Formal logic': 'logic', 'High school statistics': 'stats', math: 'math', logic: 'logic', json: 'jsonOutput', instructions: 'instructionFollowing', multilingual: 'multilingual' };
   if (report.stopped) {
     content.append(loc('p', 'field-error', knownError(report.stopped, 'run_interrupted')));
@@ -348,9 +452,23 @@ function showReport(report) {
       (model.status === 'incomplete' ? ` · ${t('incomplete')}` : '')));
     details.append(summary);
     const comparison = model.comparison;
-    const baseline = { no_baseline: 'noBaseline', incomplete: 'baselineIncomplete', version_unverified: 'versionUnverified' }[comparison.status] ?? 'baselineDiff';
-    details.append(loc('p', 'view-note', baseline, { count: comparison.changedCases?.length, baseline: comparison.baselineId }));
-    if (core && report.benchmark.sections) {
+    const baseline = { no_baseline: 'noBaseline', incomplete: 'baselineIncomplete', version_unverified: 'versionUnverified',
+      same_on_cases: 'baselineDiff', different_on_cases: 'baselineDiff' }[comparison.status] ?? 'noBaseline';
+    const scored = model.correct + model.mismatches;
+    const { planned, correct, scorable, accuracy } = model.taskResults ?? { planned: report.casesPerModel,
+      correct: model.correct, scorable: scored, accuracy: scored ? model.correct / scored : null };
+    const evidence = el('dl', 'result-evidence');
+    for (const [heading, text] of [
+      ['evidenceScore', () => `${t('scoreLine', { planned, correct, scored: scorable })} · ${accuracy === null ? t('scoreNoAccuracy') : t('scoreAccuracy', { accuracy: numeral(accuracy, { style: 'percent', maximumFractionDigits: 1 }) })}`],
+      ['evidenceComparison', () => t(baseline, { count: comparison.changedCases?.length, baseline: comparison.baselineId })],
+      ['evidenceProvenance', 'reportProvenance'],
+    ]) {
+      const item = el('div');
+      item.append(loc('dt', '', heading), loc('dd', '', text));
+      evidence.append(item);
+    }
+    details.append(evidence);
+    if (rulesOnly) {
       const scores = el('dl', 'core-scores');
       for (const [topic, planned] of Object.entries(report.benchmark.sections)) {
         const correct = model.cases.filter(item => item.topic === topic && item.outcome === 'correct').length;
@@ -365,8 +483,10 @@ function showReport(report) {
       if (item.outcome === 'mismatch' || changed.has(item.id)) row.dataset.alert = '';
       const topic = topicKeys[item.topic];
       const outcome = { correct: 'passed', mismatch: 'mismatch', unscorable: 'unscorable' }[item.outcome];
-      row.append(loc('strong', '', () => `${topic ? t(topic) : item.topic} · ${item.id}`), loc('p', 'view-note', () => core ? t(outcome) :
+      row.append(loc('strong', '', () => `${topic ? t(topic) : item.topic} · ${item.id}`), loc('p', 'view-note', () => rulesOnly ? t(outcome) :
         `${item.outcome === 'mismatch' ? `${t('mismatch')} · ` : ''}${t('caseResult', { expected: item.expected, answer: item.choice ?? t('unscorable') })}`));
+      if (item.outcome === 'unscorable') row.append(loc('p', 'view-note',
+        item.finishReason === 'length' ? 'endedLength' : item.finishReason === 'content_filter' ? 'endedFilter' : 'endedFormat'));
       if (changed.has(item.id)) row.append(loc('p', 'view-note', 'outcomeDiff'));
       list.append(row);
     }

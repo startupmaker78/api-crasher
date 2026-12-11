@@ -91,9 +91,13 @@ function modelsFrom(data, apiKey, isOpenRouter) {
       const fields = isOpenRouter ? ['max_completion_tokens', 'max_tokens'] : ['max_tokens', 'max_completion_tokens'];
       tokenLimitField = fields.find(field => parameters.includes(field)) ?? null;
     }
-    const supported = text(model.architecture?.input_modalities) && text(model.architecture?.output_modalities) && chat && Boolean(tokenLimitField) &&
-      (!isOpenRouter || !model.id.startsWith('openrouter/'));
-    models.set(model.id, { id: model.id, supported, tokenLimitField });
+    const textChat = text(model.architecture?.input_modalities) && text(model.architecture?.output_modalities) && chat &&
+      (!isOpenRouter || !model.id.toLowerCase().startsWith('openrouter/'));
+    const supported = textChat && Boolean(tokenLimitField);
+    const reasoningTokenLimitField = isOpenRouter && textChat && Array.isArray(parameters) && parameters.includes('reasoning') &&
+      Array.isArray(model.reasoning?.supported_efforts) && model.reasoning.supported_efforts.includes('low')
+      ? ['max_completion_tokens', 'max_tokens'].find(field => parameters.includes(field)) ?? null : null;
+    models.set(model.id, { id: model.id, supported, tokenLimitField, reasoningTokenLimitField });
   }
   return [...models.values()].sort((a, b) => Number(b.supported) - Number(a.supported) || a.id.localeCompare(b.id));
 }
@@ -104,6 +108,13 @@ function errorFor(status) {
   if (status === 403 || status === 404) return new HttpError(403, 'provider_denied');
   if (status === 429) return new HttpError(429, 'provider_rate_limit');
   return new HttpError(502, 'provider_response');
+}
+
+function safeUsage(usage) {
+  const count = value => Number.isSafeInteger(value) && value >= 0 ? value : null;
+  const inputTokens = count(usage?.prompt_tokens);
+  const outputTokens = count(usage?.completion_tokens);
+  return inputTokens === null && outputTokens === null ? null : { inputTokens, outputTokens };
 }
 
 export function gateway({ connection, apiKey, signal, fetcher, now }) {
@@ -146,8 +157,11 @@ export function gateway({ connection, apiKey, signal, fetcher, now }) {
     },
     async complete(model, task, settings, tokenLimitField) {
       if (tokenLimitField !== 'max_tokens' && tokenLimitField !== 'max_completion_tokens') throw new HttpError(422, 'model_unavailable');
+      const wantsReasoning = settings.reasoningEffort !== undefined;
+      if (wantsReasoning && (!isOpenRouter || settings.reasoningEffort !== 'low')) throw new HttpError(422, 'model_unavailable');
       const data = await send('/chat/completions', {
-        model, messages: [{ role: 'user', content: task }], temperature: settings.temperature, stream: false,
+        model, messages: [{ role: 'user', content: task }], stream: false,
+        ...(wantsReasoning ? { reasoning: { effort: settings.reasoningEffort, exclude: true } } : { temperature: settings.temperature }),
         [tokenLimitField]: settings.max_completion_tokens,
         ...(isOpenRouter ? { provider: { allow_fallbacks: false, require_parameters: true } } : {}),
       }, 65_536);
@@ -157,7 +171,8 @@ export function gateway({ connection, apiKey, signal, fetcher, now }) {
         throw new HttpError(502, 'outcome_unknown');
       }
       const reportedModel = safeId(data.model, apiKey) ? data.model : null;
-      return { content: typeof choice.message?.content === 'string' ? choice.message.content : '', finish: choice.finish_reason, reportedModel };
+      return { content: typeof choice.message?.content === 'string' ? choice.message.content : '', finish: choice.finish_reason,
+        reportedModel, usage: safeUsage(data.usage) };
     },
   };
 }

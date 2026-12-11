@@ -6,11 +6,10 @@ import { pipeline } from 'node:stream/promises';
 import { pathToFileURL } from 'node:url';
 import ipaddr from 'ipaddr.js';
 import { parse as parseDomain } from 'tldts';
-import { benchmark, prompt, tasks } from './benchmark.mjs';
-import { coreTasks } from './core-benchmark.mjs';
+import { getProfiles } from './profiles.mjs';
 import { connect, validModelId } from './provider.mjs';
 
-const prompts = new Map([...tasks.map(task => [prompt(task), benchmark.settings]), ...coreTasks.map(task => [task.text, task.settings])]);
+const prompts = new Map(getProfiles(false).flatMap(profile => profile.tasks.map(task => [profile.prompt(task), profile.settings(task)])));
 const globalV6 = ipaddr.parse('2000::');
 
 export function isPublicAddress(address) {

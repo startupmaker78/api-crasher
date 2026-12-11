@@ -13,6 +13,7 @@ run_worker_first = ["/api/*"]
 enabled = false
 
 [vars]
+REASONING_PILOT_ENABLED = "false"
 LIVE_ENABLED = "false"
 
 [[d1_databases]]

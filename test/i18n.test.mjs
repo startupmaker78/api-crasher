@@ -5,6 +5,7 @@ import { JSDOM } from 'jsdom';
 import { languages } from '../public/locales/languages.js';
 import { coreLabels } from '../public/locales/core-labels.js';
 import { landingLabels } from '../public/locales/landing-labels.js';
+import { candidateModels, communityDate, snapshotDate } from '../public/model-candidates.js';
 
 const asset = path => new URL(`../public/${path}`, import.meta.url);
 const translations = async language => JSON.parse(await readFile(asset(`locales/${language}.json`), 'utf8'));
@@ -52,41 +53,59 @@ test('switches the form, errors, model selection, live progress and results with
   const calls = [];
   let freeRun;
   const brandedId = 'openai/gpt-4o-2024-11-20';
+  const reasoningId = 'reasoning-pilot/v1';
+  const frontierId = 'openai/gpt-6.2-sol';
   const report = {
     providerName: 'reseller.example.com', finishedAt: '2026-12-11T12:00:00Z', saved: true,
     benchmark: { id: 'core-short/v1', sections: { math: 2, instructions: 3 } },
-    models: [{ id: 'plain-model', correct: 0, mismatches: 1, unscorable: 0, comparison: { status: 'no_baseline' }, cases: [
+    models: [{ id: 'plain-model', correct: 0, mismatches: 1, unscorable: 0, taskResults: { planned: 11, scorable: 1, correct: 0, accuracy: 0 }, comparison: { status: 'no_baseline' }, cases: [
       { id: 'core-1', topic: 'math', outcome: 'mismatch', choice: null },
     ] }],
   };
   globalThis.fetch = async (path, request) => {
     if (path.startsWith('/locales/')) return Response.json(await translations(path.slice(9, -5)));
+    if (path === 'https://api.github.com/repos/startupmaker78/api-crasher') {
+      assert.equal(request.credentials, 'omit');
+      assert.equal(request.referrerPolicy, 'no-referrer');
+      assert.equal(request.redirect, 'error');
+      assert.equal(request.body, undefined);
+      return Response.json({ stargazers_count: 11000 });
+    }
     calls.push({ path, data: JSON.parse(request.body) });
     if (path === '/api/models' && sends++ === 0) return Response.json({ error: 'invalid_key' }, { status: 401 });
     if (path === '/api/models') {
       const direct = calls.at(-1).data.baseUrl === 'https://openrouter.ai/api/v1';
+      const standard = ['mmlu-short/v1', 'core-short/v1'];
       return Response.json({ provider: direct ? 'openrouter' : 'compatible_gateway',
         providerName: direct ? 'OpenRouter' : report.providerName, budgetVerified: direct, maxModels: 3,
         casesPerModel: 9, profiles: [{ id: 'mmlu-short/v1', casesPerModel: 9, maxOutputTokensPerModel: 1152 },
-          { id: 'core-short/v1', casesPerModel: 11, maxOutputTokensPerModel: 2048 }], models: direct ? [
-          { id: brandedId, supported: true },
-          { id: 'openai/gpt-4o-mini', supported: true, name: 'OpenAI: GPT-4o mini' },
-          { id: 'openai/gpt-4o-mini-2024-07-18', supported: false },
+          { id: 'core-short/v1', casesPerModel: 11, maxOutputTokensPerModel: 2048 },
+          ...(direct ? [{ id: reasoningId, casesPerModel: 4, maxOutputTokensPerModel: 8192, maxModels: 1 }] : [])], models: direct ? [
+          { id: brandedId, supported: true, supportedProfiles: standard },
+          { id: 'openai/gpt-4o-mini', supported: true, supportedProfiles: standard, name: 'OpenAI: GPT-4o mini' },
+          { id: 'openai/gpt-4o-mini-2024-07-18', supported: false, supportedProfiles: [] },
+          { id: frontierId, supported: false, supportedProfiles: [reasoningId] },
         ] : [{ id: 'plain-model', supported: true }, { id: brandedId, supported: true }] });
     }
     if (path === '/api/run') return new Response(new ReadableStream({ start(controller) {
-      controller.enqueue(new TextEncoder().encode('{"type":"progress","completed":1,"total":11}\n'));
+      const pilot = calls.at(-1).data.benchmarkId === reasoningId;
+      const activeReport = pilot ? { ...report, providerName: 'OpenRouter', benchmark: { id: reasoningId, sections: { math: 2, logic: 2 } }, models: [{
+        ...report.models[0], id: frontierId, taskResults: { planned: 4, scorable: 1, correct: 0, accuracy: 0 },
+        cases: [{ id: 'reasoning-pilot-1', topic: 'logic', outcome: 'mismatch', choice: null }],
+      }] } : report;
+      controller.enqueue(new TextEncoder().encode(JSON.stringify({ type: 'progress', completed: 1, total: pilot ? 4 : 11 }) + '\n'));
       freeRun = () => {
-        controller.enqueue(new TextEncoder().encode(JSON.stringify({ type: 'report', report }) + '\n'));
+        controller.enqueue(new TextEncoder().encode(JSON.stringify({ type: 'report', report: activeReport }) + '\n'));
         controller.close();
       };
     } }));
     assert.fail(`Unexpected fetch ${path}`);
   };
   async function until(check) {
-    for (let attempt = 0; attempt < 30; attempt++) {
+    const deadline = performance.now() + 2000;
+    while (performance.now() < deadline) {
       if (check()) return;
-      await new Promise(resolve => setImmediate(resolve));
+      await new Promise(resolve => setTimeout(resolve, 5));
     }
     assert.fail('Expected state did not render');
   }
@@ -110,19 +129,69 @@ test('switches the form, errors, model selection, live progress and results with
     const ar = await translations('ar');
     await language('ru');
     assert.equal(by('#hero-h').textContent, ru.headline);
+    assert.equal(by('.hero [data-t="publicSource"]').textContent, landingLabels.ru.publicSource);
     assert.equal(by('.method h2').textContent, ru.measure);
-    assert.equal(by('[data-t="sharedProfiles"]').textContent, landingLabels.ru.sharedProfiles);
-    assert.equal(by('#model-examples-title').textContent, landingLabels.ru.modelExamples);
+    assert.equal(by('[data-t="methodProvenance"]').textContent, landingLabels.ru.methodProvenance);
+    assert.equal(by('#model-makers-title').textContent, landingLabels.ru.modelMakers);
     assert.equal(by('#workspace [data-fx]'), null);
     assert.ok(by('#model-strip').hasAttribute('data-motion-ready'));
     assert.equal(by('.model-examples button'), null);
-    const [original, duplicate] = window.document.querySelectorAll('.model-strip-list');
-    assert.equal(original.children.length, 70);
-    assert.equal(duplicate.innerHTML, original.innerHTML);
-    assert.equal(duplicate.getAttribute('aria-hidden'), 'true');
+    assert.equal(by('.model-strip-list').children.length, 4);
+    assert.equal(by('#candidate-date').dateTime, snapshotDate);
+    assert.equal(by('#community-date').dateTime, communityDate);
+    const candidates = by('#model-candidates');
+    assert.deepEqual([...window.document.querySelectorAll('main > section')].map(section => section.id), ['', 'method', 'model-candidates']);
+    assert.ok(by('.hero #model-strip'));
+    assert.equal(by('#method [data-t="add"]'), null);
+    assert.equal(by('#candidate-count').textContent, new Intl.NumberFormat('ru').format(candidateModels.length));
+    const visibleIds = () => [...candidates.querySelectorAll('li code')].map(code => code.textContent);
+    const prev = by('#candidate-prev');
+    const next = by('#candidate-next');
+    assert.equal(next.getAttribute('aria-label'), landingLabels.ru.candidateNext);
+    assert.equal(prev.getAttribute('aria-disabled'), 'true');
+    assert.deepEqual(visibleIds(), candidateModels.slice(0, 6).map(([id]) => id));
+    assert.equal(by('.candidate-badge').textContent, landingLabels.ru.catalogPilot);
+    next.click();
+    assert.deepEqual(visibleIds(), candidateModels.slice(6, 12).map(([id]) => id));
+    prev.click();
+    assert.deepEqual(visibleIds(), candidateModels.slice(0, 6).map(([id]) => id));
+    const pagedIds = visibleIds();
+    for (let page = 1; page < Math.ceil(candidateModels.length / 6); page++) {
+      assert.equal(next.getAttribute('aria-disabled'), 'false');
+      next.click();
+      pagedIds.push(...visibleIds());
+    }
+    assert.deepEqual(pagedIds, candidateModels.map(([id]) => id));
+    assert.equal(next.getAttribute('aria-disabled'), 'true');
+    const searchCandidates = value => {
+      by('#candidate-search').value = value;
+      by('#candidate-search').dispatchEvent(new window.Event('input'));
+    };
+    const filterCandidates = value => {
+      by('#candidate-profile').value = value;
+      by('#candidate-profile').dispatchEvent(new window.Event('change'));
+    };
+    filterCandidates('fl');
+    assert.deepEqual(visibleIds(), candidateModels.filter(row => row[2] === 'fl').slice(0, 6).map(([id]) => id));
+    searchCandidates('gpt-6.2-sol');
+    assert.equal(by('#candidate-empty').hidden, false);
+    filterCandidates('pilot');
+    assert.ok(visibleIds().includes(frontierId));
+    filterCandidates('');
+    searchCandidates('no-such-model');
+    assert.equal(by('#candidate-empty').hidden, false);
+    assert.equal(by('#candidate-results').hidden, true);
+    searchCandidates('QWEN3 coder NEXT');
+    assert.equal(by('#candidate-empty').hidden, true);
+    const coderMatches = candidateModels.filter(([id, name]) => ['qwen3', 'coder', 'next'].every(word => `${id} ${name}`.toLowerCase().includes(word)));
+    assert.deepEqual(visibleIds(), coderMatches.slice(0, 6).map(([id]) => id));
+    assert.equal(prev.getAttribute('aria-disabled'), 'true');
+    assert.equal(next.getAttribute('aria-disabled'), String(coderMatches.length <= 6));
     const star = by('#language + .github-star');
-    assert.equal(star.getAttribute('aria-label'), landingLabels.ru.githubStar);
-    assert.equal(star.title, landingLabels.ru.githubStar);
+    assert.equal(star.getAttribute('aria-label'), `${landingLabels.ru.githubStar} · ${new Intl.NumberFormat('ru').format(11000)}`);
+    assert.equal(star.title, star.getAttribute('aria-label'));
+    assert.equal(star.querySelector('.github-count').textContent, new Intl.NumberFormat('ru', { notation: 'compact' }).format(11000));
+    assert.equal(star.querySelector('.github-count').hidden, false);
     assert.equal(star.href, by('.utility-footer > a').href);
     assert.equal(star.href, 'https://github.com/startupmaker78/api-crasher');
     assert.equal(by('.language-close').getAttribute('aria-label'), ru.close);
@@ -160,6 +229,11 @@ test('switches the form, errors, model selection, live progress and results with
     by('.check-row input').click();
     await language('ar');
     assert.equal(window.document.documentElement.dir, 'rtl');
+    assert.equal(by('#candidate-search').value, 'QWEN3 coder NEXT');
+    assert.deepEqual(visibleIds(), coderMatches.slice(0, 6).map(([id]) => id));
+    assert.equal(next.getAttribute('aria-label'), landingLabels.ar.candidateNext);
+    assert.equal(by('#candidate-count').textContent, new Intl.NumberFormat('ar').format(candidateModels.length));
+    assert.equal(by('[data-t="directoryScope"]').textContent, landingLabels.ar.directoryScope);
     assert.equal(by('#active-title').textContent, ar.choose);
     assert.ok(by('.model-row input').checked && by('.check-row input').checked);
     assert.equal(profile.value, 'core-short/v1');
@@ -174,6 +248,9 @@ test('switches the form, errors, model selection, live progress and results with
     assert.equal(calls.at(-1).data.benchmarkId, 'core-short/v1');
     freeRun();
     await until(() => by('#active-title')?.textContent === ru.report);
+    assert.deepEqual([...window.document.querySelectorAll('.result-evidence dt')].map(node => node.textContent),
+      ['evidenceScore', 'evidenceComparison', 'evidenceProvenance'].map(key => landingLabels.ru[key]));
+    assert.match(by('.result-evidence').textContent, /0\/11.*1\/11/);
     assert.match(by('.case-item').textContent, /Расхождение/);
     assert.ok(by('.case-item[data-alert]'));
     assert.match(by('.core-scores').textContent, /Следование инструкциям/);
@@ -214,10 +291,37 @@ test('switches the form, errors, model selection, live progress and results with
     search.dispatchEvent(new window.Event('input'));
     assert.equal(notice.hidden, false);
     logo.dispatchEvent(new window.Event('error'));
-    assert.equal(window.document.querySelectorAll('.model-mark:empty').length, 3);
+    assert.equal(window.document.querySelectorAll('.model-mark:empty').length, 4);
     assert.equal(notice.hidden, true);
     assert.equal(by('.model-row input').disabled, false);
-    assert.deepEqual(calls.map(call => call.path), ['/api/models', '/api/models', '/api/run', '/api/models']);
+    const frontier = [...window.document.querySelectorAll('.model-row')].find(row => row.querySelector('code').textContent === frontierId).querySelector('input');
+    const directProfile = by('#benchmark-profile');
+    assert.equal(frontier.disabled, true);
+    by('.model-row input').click();
+    by('.check-row input').click();
+    directProfile.value = reasoningId;
+    directProfile.dispatchEvent(new window.Event('change'));
+    assert.equal(by('.model-row input').checked, false);
+    assert.equal(by('.check-row input').checked, false);
+    assert.equal(frontier.disabled, false);
+    frontier.click();
+    await language('en');
+    assert.match(by('#run-budget').textContent, /8,192/);
+    assert.equal(frontier.checked, true);
+    assert.equal(by('#view .full-button').disabled, true);
+    by('.check-row input').click();
+    freeRun = undefined;
+    by('#view .full-button').click();
+    await until(() => freeRun && by('progress').value === 1);
+    assert.equal(by('progress').max, 4);
+    assert.deepEqual(calls.at(-1).data.modelIds, [frontierId]);
+    assert.equal(calls.at(-1).data.benchmarkId, reasoningId);
+    freeRun();
+    await until(() => by('#active-title')?.textContent === 'Benchmark results');
+    assert.match(by('.view-intro').textContent, /API Crasher Reasoning/);
+    assert.match(by('.case-item').textContent, /Mismatch/);
+    assert.doesNotMatch(by('.case-item').textContent, /\{expected\}|\{answer\}/);
+    assert.deepEqual(calls.map(call => call.path), ['/api/models', '/api/models', '/api/run', '/api/models', '/api/run']);
   } finally {
     await Promise.resolve(); // Let the workspace MutationObserver handle the last UI update.
     window.close();

@@ -14,6 +14,7 @@ enabled = false
 
 [vars]
 LIVE_ENABLED = "true"
+REASONING_PILOT_ENABLED = "true"
 
 [[d1_databases]]
 binding = "RESULTS"

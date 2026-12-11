@@ -5,8 +5,9 @@ import { Miniflare, convertV4MiniflareOptions } from 'miniflare';
 import { benchmark, compareModel, grade, tasks } from '../src/benchmark.mjs';
 import { core, coreTasks, gradeCore } from '../src/core-benchmark.mjs';
 import { validateTestKey } from '../src/provider.mjs';
+import { reasoning } from '../src/reasoning-benchmark.mjs';
 import { createWorker } from '../src/worker.mjs';
-import { baseUrl, coreAnswers, customBase, fakeKey, fixtureFetch, ids, keyInfo, now } from './fixture.mjs';
+import { baseUrl, coreAnswers, customBase, fakeKey, fixtureFetch, fixtureReasoner, ids, keyInfo, now } from './fixture.mjs';
 
 let mf, db;
 const site = 'https://api-crasher.test';
@@ -20,7 +21,7 @@ const post = (path, body, extraHeaders) => mf.dispatchFetch(site + path, {
 
 before(async () => {
   mf = new Miniflare(convertV4MiniflareOptions({
-    modulesRoot: '.', modules: ['test/fixture-worker.mjs', 'test/fixture.mjs', 'src/worker.mjs', 'src/provider.mjs', 'src/benchmark.mjs', 'src/core-benchmark.mjs']
+    modulesRoot: '.', modules: ['test/fixture-worker.mjs', 'test/fixture.mjs', 'src/worker.mjs', 'src/provider.mjs', 'src/benchmark.mjs', 'src/core-benchmark.mjs', 'src/profiles.mjs', 'src/reasoning-benchmark.mjs']
       .map(path => ({ type: 'ESModule', path })), compatibilityDate: '2026-12-01',
     d1Databases: ['RESULTS'], bindings: { LIVE_ENABLED: 'true' },
   }));
@@ -126,6 +127,20 @@ test('Core rules reject malformed numbers, extra output and duplicate JSON keys'
   assert.equal(gradeCore('{"code":"BX-4","available":9,"available":5}', coreTasks[8]).outcome, 'unscorable');
   assert.equal(gradeCore('{"available":8,"code":"BX-4"}', coreTasks[8]).outcome, 'mismatch');
   assert.equal(gradeCore('{"available":5,"code":"BX-4",}', coreTasks[8]).outcome, 'unscorable');
+});
+
+test('one reasoning fixture model runs end to end and writes a private D1 report', async () => {
+  const worker = createWorker({ fetcher: (url, options) => fixtureFetch(url, options, { reasoning: true }), now: () => now });
+  const body = { ...selection([fixtureReasoner]), benchmarkId: reasoning.id };
+  const response = await worker.fetch(new Request(site + '/api/run', { method: 'POST', headers, body: JSON.stringify(body) }),
+    { RESULTS: db, LIVE_ENABLED: 'true', REASONING_PILOT_ENABLED: 'true', LIVE_LIMIT: { limit: async () => ({ success: true }) } }, { waitUntil() {} });
+  const { report } = await consume(response);
+  assert.equal(report.models[0].correct, 4);
+  assert.equal(report.saved, true);
+  const row = await db.prepare('SELECT * FROM runs WHERE id = ?').bind(body.runId).first();
+  assert.equal(row.benchmark_id, reasoning.id);
+  assert.equal(row.allow_public_aggregates, 0);
+  assert.deepEqual(JSON.parse(row.results_json).models, report.models);
 });
 
 test('two models stream per-case progress, score mismatches and persist only sanitized results', async () => {

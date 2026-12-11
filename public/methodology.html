@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en" data-type="software" data-radius="sharp" data-buttons="solid" data-motion>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Benchmark methodology · API Crasher</title>
+  <meta name="description" content="What API Crasher measures, what a model benchmark cannot prove, and the sources behind 12 methods for testing AI model APIs.">
+  <meta name="page-type" content="software">
+  <meta name="site-kind" content="software">
+  <meta name="theme-color" content="#f1f0eb">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Benchmark methodology · API Crasher">
+  <meta property="og:description" content="Task results, reference comparisons, and response provenance answer different questions.">
+  <meta property="og:image" content="https://apicrasher.com/share.jpg">
+  <meta property="og:url" content="https://apicrasher.com/methodology">
+  <link rel="canonical" href="https://apicrasher.com/methodology">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/assets/system.css">
+  <link rel="stylesheet" href="/assets/motion/motion.css">
+  <link rel="stylesheet" href="/screen.css">
+  <link rel="stylesheet" href="/methodology.css">
+  <script src="/entrance.js"></script>
+  <script type="module" src="/assets/motion/motion.js"></script>
+</head>
+<body class="methodology-page">
+  <header class="nav nav--centre">
+    <div class="wrap nav__bar">
+      <a class="skip-link" href="#methodology">Skip to content</a>
+      <a class="nav__logo" href="/"><img src="/favicon.svg" width="36" height="36" alt=""> API Crasher</a>
+      <a class="nav__link" href="/#model-candidates">Model catalog</a>
+    </div>
+  </header>
+  <main id="methodology" class="wrap">
+    <article>
+      <header class="methodology-intro" data-enter>
+        <p class="methodology-kicker">API Crasher / Methodology</p>
+        <h1>How to test a model API</h1>
+        <p>A benchmark can show how a gateway answers. A matched reference can show where it differs. Neither proves which model served the response.</p>
+      </header>
+      <section class="methodology-status" aria-labelledby="today">
+        <h2 id="today">What runs today</h2>
+        <dl class="method-evidence">
+          <div><dt>Task results</dt><dd><strong>Core:</strong> 11 original questions covering arithmetic, logic, instruction following, JSON text and an English–Russian pair. <strong>MMLU:</strong> nine multiple-choice questions from the <a href="https://github.com/openai/simple-evals/blob/652c89d0ca9df547706735883097e9537d40dc47/mmlu_eval.py">OpenAI simple-evals dataset snapshot</a>; not an official MMLU score. Each profile is a separate run. The report shows correct and scorable answers out of planned cases, plus accuracy among scorable answers.</dd></div>
+          <div><dt>Reference comparison</dt><dd><strong>No matched references yet.</strong> The answer key grades each task. A separate reference needs paired observations on the same questions, with matching model version, settings and documented routes.</dd></div>
+          <div><dt>Response provenance</dt><dd><strong>Not verified.</strong> A provider-reported model ID or HTTPS connection to the gateway is not evidence that a specific set of model weights served the response.</dd></div>
+        </dl>
+        <p>The four-question reasoning pilot has been checked with simulated responses only. It is not enabled on the public site.</p>
+      </section>
+      <section aria-labelledby="methods">
+        <h2 id="methods">Twelve methods and their limits</h2>
+        <p>The references below inform our test design. Their scores and tasks are not treated as API Crasher baselines.</p>
+        <ol class="methodology-methods">
+          <li><div><h3>Exact math and logic</h3><span>Used in Core</span></div><p>Grade a known answer separately from whether the model followed the required format. Start with <a href="https://github.com/openai/grade-school-math">OpenAI GSM8K</a> and <a href="https://github.com/suzgunmirac/BIG-Bench-Hard">BIG-Bench Hard</a>.</p></li>
+          <li><div><h3>Verifiable instructions</h3><span>Used in Core</span></div><p>Check explicit constraints with code, not another model. A strict pass means all conditions pass. See <a href="https://arxiv.org/abs/2311.07911">Google IFEval</a> and <a href="https://github.com/allenai/IFBench">Ai2 IFBench</a>.</p></li>
+          <li><div><h3>Structured text</h3><span>Used in Core</span></div><p>Syntax, shape and values are different checks. API Crasher checks JSON text; it does not test the gateway’s schema-enforcement feature. See <a href="https://arxiv.org/abs/2501.10868">JSONSchemaBench</a>.</p></li>
+          <li><div><h3>Paired languages</h3><span>Used in Core</span></div><p>Ask equivalent questions in different languages and compare per pair. A change does not by itself grade translation quality. See <a href="https://arxiv.org/abs/2210.03057">MGSM</a>.</p></li>
+          <li><div><h3>Retrieval and graph traversal</h3><span>Research</span></div><p>Hold content constant while varying length or position. Tiny graph questions do not establish long-context performance. See <a href="https://github.com/NVIDIA/RULER">NVIDIA RULER</a> and <a href="https://huggingface.co/datasets/openai/graphwalks">OpenAI GraphWalks</a>.</p></li>
+          <li><div><h3>Fresh math and formal verification</h3><span>Research</span></div><p>A correct integer, a judge’s equivalence decision, and a checked proof are three different results. See <a href="https://arxiv.org/html/2605.00674v3">ETH Zürich’s MathArena</a>.</p></li>
+          <li><div><h3>Versioned per-case evaluations</h3><span>Reference design</span></div><p>Keep exact prompts, settings, scoring version and case IDs together. A historical archive is not a matched baseline for a new route. See <a href="https://crfm-helm.readthedocs.io/en/latest/downloading_raw_results/">Stanford HELM</a> and <a href="https://github.com/LiveBench/LiveBench">LiveBench</a>.</p></li>
+          <li><div><h3>Independent rankings</h3><span>Context only</span></div><p>Blind preference, factual accuracy and benchmark composites measure different things. See <a href="https://arena.ai/leaderboard/text">Text Arena</a>, <a href="https://artificialanalysis.ai/methodology/intelligence-benchmarking">Artificial Analysis</a> and <a href="https://epoch.ai/benchmarks/simple-qa-verified">Epoch SimpleQA Verified</a>.</p></li>
+          <li><div><h3>Paired differences</h3><span>Needs calibration</span></div><p>Use the same cases and report the number of comparable pairs, the effect, its interval and omissions. Matching scores do not establish identical models. See <a href="https://arxiv.org/html/2411.00640">paired benchmark inference</a>.</p></li>
+          <li><div><h3>Distribution tests</h3><span>Research</span></div><p>Compare repeated outputs to variation within a trusted reference. A difference may reflect settings or serving changes, not a swap. See <a href="https://arxiv.org/html/2410.20247v1">Model Equality Testing</a>.</p></li>
+          <li><div><h3>Signed request and response receipts</h3><span>Not implemented</span></div><p>Bind the request and response to a signer. A gateway’s signature is not the serving provider’s signature. See <a href="https://www.rfc-editor.org/rfc/rfc9421.html">RFC 9421</a> and <a href="https://docs.near.ai/cloud/verification/cloud-api/response-signatures">NEAR AI response signatures</a>.</p></li>
+          <li><div><h3>Attested serving and weight commitments</h3><span>Not implemented</span></div><p>Verify the channel, workload measurements and any weight commitment as separate claims. A valid attestation alone does not bind arbitrary output to specific weights. See <a href="https://www.rfc-editor.org/rfc/rfc9334.html">IETF RATS</a> and <a href="https://docs.tinfoil.sh/containers/models">Tinfoil Modelwrap</a>.</p></li>
+        </ol>
+      </section>
+      <section class="methodology-status" aria-labelledby="vendor-protocols">
+        <h2 id="vendor-protocols">Vendor protocols</h2>
+        <p>Reasoning effort, tools, output limits, route and repetition count all affect scores. We consult the <a href="https://developers.openai.com/api/docs/guides/reasoning">OpenAI reasoning guide</a>, <a href="https://platform.claude.com/docs/en/build-with-claude/effort">Anthropic’s effort guide</a> and <a href="https://deepmind.google/models/evals-methodology/gemini-4-neon/">Google DeepMind’s Gemini methodology</a>. A vendor headline score is not a substitute for a direct, matched run.</p>
+      </section>
+    </article>
+    <footer class="utility-footer"><a href="/#method">Back to the benchmark</a><a href="https://github.com/startupmaker78/api-crasher">Source on GitHub</a></footer>
+  </main>
+</body>
+</html>

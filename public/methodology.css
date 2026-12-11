@@ -1,0 +1,19 @@
+.methodology-page main.wrap { max-width: 900px; padding-block: clamp(84px, 10vw, 120px) 36px; }
+.methodology-intro { margin-block-end: 56px; }
+.methodology-kicker { color: var(--action); font: 500 14px var(--font-mono); }
+.methodology-intro h1 { margin-block: 12px; font-size: clamp(39px, 7vw, 72px); letter-spacing: -.05em; }
+.methodology-intro > p:last-child { color: var(--muted); font-size: clamp(18px, 2.7vw, 25px); max-width: 52ch; }
+.methodology-page article > section { margin-block: 40px; }
+.methodology-page h2 { margin-block: 0 16px; }
+.methodology-page .method-evidence dd { max-width: 68ch; }
+.methodology-page a { text-underline-offset: .2em; }
+.methodology-methods { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 28px; margin-block: 24px; padding-inline-start: 2em; }
+.methodology-methods li { padding-block: 16px; border-block-start: 1px solid var(--rule); }
+.methodology-methods li::marker { color: var(--action); font: 500 14px var(--font-mono); }
+.methodology-methods h3 { margin: 0; font-size: 19px; line-height: 1.3; }
+.methodology-methods span { color: var(--muted); font: 500 12px var(--font-mono); }
+.methodology-methods p { margin: 6px 0 0; }
+@media (max-width: 639px) {
+  .methodology-methods { grid-template-columns: minmax(0, 1fr); }
+  .methodology-page .nav__bar { justify-content: space-between; }
+}

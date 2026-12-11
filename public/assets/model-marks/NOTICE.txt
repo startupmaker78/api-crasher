@@ -1,4 +1,4 @@
-These marks identify examples of model families or specific catalog entries.
+These marks identify model developers, model families, or specific catalog entries.
 They do not verify inference origin or imply affiliation, endorsement, or
 sponsorship. All marks belong to their respective owners.
 
@@ -9,6 +9,12 @@ terms. This is not an open-source trademark grant or a sublicense.
 
 qwen.png is the original icon from the Qwen team's site
 (https://qwenlm.github.io/favicon.png). The Qwen mark belongs to Alibaba Cloud.
+
+mistral.png is Mistral-Icon-Gradient-RGB.png from the Mistral AI brand page
+(https://mistral.ai/brand/#logos), served by https://mistral.ai/cms-media/.
+The mark belongs to Mistral AI.
+
+Google is named in plain text. Google is a trademark of Google LLC.
 
 gemma.svg is the original Gemma icon linked from https://ai.google.dev/gemma.
 Gemma is a trademark of Google LLC. See the Gemma attribution guidelines:

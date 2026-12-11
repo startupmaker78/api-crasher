@@ -1,7 +1,6 @@
 [
   { "check": "one-heading", "target": "h2#connect-title", "reason": "The live console is a nested application region; its current step needs a semantic heading beneath the page H1." },
   { "check": "container-edges", "target": "h2#connect-title", "reason": "The live console heading follows the left edge of the console on the right half of the split hero." },
-  { "check": "container-edges", "target": "footer#method > div.mo-lc__stage", "reason": "The design kit's unmodified line-carries-colour moment appends its own correctly inset, aria-hidden decorative stage." },
-  { "check": "no-visual", "target": "main#top > section.hero.hero--split", "reason": "The live API console itself is the visible product at phone widths; the desktop-only shader is decorative and not needed to use it." },
-  { "check": "row-lines", "target": "div#model-strip", "reason": "The requested continuous ticker intentionally clips names as they enter and leave. It is not a carousel with inaccessible slides; all names are in one semantic list, fully visible when reduced motion is enabled." }
+  { "check": "container-edges", "target": "section#method > div.mo-lc__stage", "reason": "The design kit's unmodified line-carries-colour moment appends its own correctly inset, aria-hidden decorative stage." },
+  { "check": "no-visual", "target": "main#top > section.hero.hero--split", "reason": "The live API console itself is the visible product at phone widths; the desktop-only shader is decorative and not needed to use it." }
 ]
